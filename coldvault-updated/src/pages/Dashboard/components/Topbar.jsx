@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Icons } from "../../../components/icons/index.jsx";
 
-export function Topbar({ collapsed, onBack }) {
+export function Topbar({ collapsed, onBack, userName, onAlertsClick }) {
   const [time, setTime] = useState(new Date());
+  const avatarLetter = (userName || "").trim().charAt(0).toUpperCase() || "A";
 
   useEffect(() => {
     const id = setInterval(() => setTime(new Date()), 1000);
@@ -56,6 +57,8 @@ export function Topbar({ collapsed, onBack }) {
           style={{ position: "relative", cursor: "pointer", color: "var(--text-secondary)" }}
           onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent-ice)")}
           onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-secondary)")}
+          onClick={onAlertsClick}
+          title="Open alerts"
         >
           <Icons.bell />
           <div
@@ -97,7 +100,7 @@ export function Topbar({ collapsed, onBack }) {
             flexShrink: 0,
           }}
         >
-          AD
+          {avatarLetter}
         </div>
 
         {/* Back to landing */}

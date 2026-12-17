@@ -2,11 +2,16 @@ import { useEffect, useState } from "react";
 import { Icons } from "../../../components/icons/index.jsx";
 
 export function HeroVisual() {
-  const [temps, setTemps] = useState([-18, -22, -8, -35]);
+  const [storageLevels, setStorageLevels] = useState([74, 62, 88, 53]);
 
   useEffect(() => {
     const id = setInterval(() => {
-      setTemps((t) => t.map((v) => v + (Math.random() - 0.5) * 0.4));
+      setStorageLevels((levels) =>
+        levels.map((value) => {
+          const nextValue = value + (Math.random() - 0.5) * 4;
+          return Math.min(100, Math.max(0, nextValue));
+        })
+      );
     }, 2000);
     return () => clearInterval(id);
   }, []);
@@ -82,11 +87,11 @@ export function HeroVisual() {
           </div>
         </div>
 
-        {/* Temperature rings */}
+        {/* Storage utilization rings */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
           {chambers.map((ch, i) => {
-            const temp = temps[i];
-            const progress = Math.min(1, Math.max(0, (temp + 40) / 35));
+            const storageLevel = storageLevels[i];
+            const progress = storageLevel / 100;
             const circumference = 2 * Math.PI * 28;
             const offset = circumference * (1 - progress);
             return (
@@ -128,7 +133,7 @@ export function HeroVisual() {
                     color: ch.color,
                   }}
                 >
-                  {temp.toFixed(1)}°
+                  {storageLevel.toFixed(0)}%
                 </div>
                 <div style={{ fontSize: 16, color: "var(--text-muted)", marginTop: 4 }}>{ch.label}</div>
               </div>
@@ -152,14 +157,14 @@ export function HeroVisual() {
             <Icons.alert />
           </div>
           <div>
-            <div style={{ fontSize: 17, fontWeight: 600, color: "#f59e0b" }}>Zone B — Temp Drift</div>
-            <div style={{ fontSize: 16, color: "var(--text-muted)" }}>0.8°C above threshold · 2 min ago</div>
+            <div style={{ fontSize: 17, fontWeight: 600, color: "#f59e0b" }}>Zone B — Storage Drift</div>
+            <div style={{ fontSize: 16, color: "var(--text-muted)" }}>8% above threshold · 2 min ago</div>
           </div>
         </div>
       </div>
 
       {/* Floating mini-cards */}
-      <div
+      {/* <div
         className="animate-float-delay"
         style={{
           position: "absolute",
@@ -174,7 +179,7 @@ export function HeroVisual() {
       >
         <div style={{ fontSize: 15, color: "var(--text-muted)", marginBottom: 4, letterSpacing: "0.1em" }}>HUMIDITY</div>
         <div style={{ fontSize: 27, fontFamily: "var(--font-display)", fontWeight: 700, color: "#a8edff" }}>82%</div>
-      </div>
+      </div> */}
 
       <div
         style={{

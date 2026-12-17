@@ -13,7 +13,7 @@ export default function App() {
   const handleLogin = async (username, password) => {
     try {
       const res = await login({ username, password });
-      // Keep a reliable password in session even if backend omits it.
+     
       setCurrentAdmin({ ...res.data, password: res.data?.password ?? password });
       setLoginError("");
       setView("dashboard");
@@ -25,7 +25,6 @@ export default function App() {
   const handleSignup = async (data) => {
     try {
       const res = await signup(data);
-      // FIX 3: After signup, store password in session so PasswordModal works immediately
       setCurrentAdmin({ ...res.data, password: data.password });
       setLoginError("");
       setView("dashboard");

@@ -14,6 +14,7 @@ import {
   checkoutBooking,
   getCustomersByAdmin,
   createCustomer,
+  deleteCustomer,
   getAllBookingsForAdmin,
 } from "../../api/api.js";
 
@@ -955,6 +956,36 @@ const handleDeleteBooking = async (chamberId, bookingId) => {
   }
 };
 
+  const handleDeleteCustomer = async (customer) => {
+    const activeBookingsForCustomer = chambers.flatMap((ch) =>
+      (ch.bookings || [])
+        .filter(isActiveBooking)
+        .filter((b) => (b.customer || "").trim().toLowerCase() === (customer?.name || "").trim().toLowerCase())
+        .map((b) => ({
+          chamberId: ch.id,
+          chamberName: ch.name,
+          bookingId: b.id,
+        }))
+    );
+
+    if (activeBookingsForCustomer.length > 0) {
+      const firstMatch = activeBookingsForCustomer[0];
+      alert(`This user have current booking in ${firstMatch.chamberName} chamber (${firstMatch.chamberId}).`);
+      return;
+    }
+
+    const confirmDelete = window.confirm(`Remove customer "${customer?.name || "this user"}"?`);
+    if (!confirmDelete) return;
+
+    try {
+      await deleteCustomer(customer.id);
+      setCustomers((prev) => prev.filter((c) => c.id !== customer.id));
+    } catch (err) {
+      console.error("Delete customer error:", err);
+      alert("Customer remove nahi hua.");
+    }
+  };
+
   const handleCheckoutBooking = async (bookingId, actualPickupDate) => {
     try {
       await checkoutBooking(bookingId, actualPickupDate);
@@ -968,7 +999,7 @@ const handleDeleteBooking = async (chamberId, bookingId) => {
     return (
       <div style={{ minHeight: "100vh", background: "var(--bg-void)" }}>
         <Sidebar active={activeNav} setActive={setActiveNav} collapsed={collapsed} setCollapsed={setCollapsed} />
-        <Topbar collapsed={collapsed} onBack={onBack} />
+        <Topbar collapsed={collapsed} onBack={onBack} userName={admin?.name} onAlertsClick={() => setActiveNav("alerts")} />
         <main style={{ marginLeft: mainLeft, paddingTop: 68, transition: "margin-left 0.3s cubic-bezier(0.4,0,0.2,1)", minHeight: "100vh" }}>
           <div style={{ padding: "32px 36px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
@@ -1044,7 +1075,7 @@ const handleDeleteBooking = async (chamberId, bookingId) => {
     return (
       <div style={{ minHeight: "100vh", background: "var(--bg-void)" }}>
         <Sidebar active={activeNav} setActive={setActiveNav} collapsed={collapsed} setCollapsed={setCollapsed} />
-        <Topbar collapsed={collapsed} onBack={onBack} />
+        <Topbar collapsed={collapsed} onBack={onBack} userName={admin?.name} onAlertsClick={() => setActiveNav("alerts")} />
         <main style={{ marginLeft: mainLeft, paddingTop: 68, transition: "margin-left 0.3s", minHeight: "100vh" }}>
           <div style={{ padding: "32px 36px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
@@ -1099,7 +1130,7 @@ const handleDeleteBooking = async (chamberId, bookingId) => {
     return (
       <div style={{ minHeight: "100vh", background: "var(--bg-void)" }}>
         <Sidebar active={activeNav} setActive={setActiveNav} collapsed={collapsed} setCollapsed={setCollapsed} />
-        <Topbar collapsed={collapsed} onBack={onBack} />
+        <Topbar collapsed={collapsed} onBack={onBack} userName={admin?.name} onAlertsClick={() => setActiveNav("alerts")} />
         <main style={{ marginLeft: mainLeft, paddingTop: 68, minHeight: "100vh" }}>
           <div style={{ padding: "32px 36px" }}>
             <h1 style={{ fontFamily: "var(--font-display)", fontSize: 27, fontWeight: 700, color: "var(--text-primary)", marginBottom: 6 }}>Customers</h1>
@@ -1110,7 +1141,7 @@ const handleDeleteBooking = async (chamberId, bookingId) => {
               ) : (
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead>
-                    <tr>{["#","Customer Name","Phone","Address","Bookings"].map(h => (<th key={h} style={{ textAlign: "left", padding: 10, borderBottom: "1px solid var(--border-subtle)", fontSize: 13, color: "var(--text-muted)" }}>{h}</th>))}</tr>
+                    <tr>{["#","Customer Name","Phone","Address","Bookings",""].map(h => (<th key={h} style={{ textAlign: "left", padding: 10, borderBottom: "1px solid var(--border-subtle)", fontSize: 13, color: "var(--text-muted)" }}>{h}</th>))}</tr>
                   </thead>
                   <tbody>
                     {customers.map((c, i) => {
@@ -1122,6 +1153,15 @@ const handleDeleteBooking = async (chamberId, bookingId) => {
                           <td style={{ padding: 10, color: "var(--text-muted)" }}>{c.phone || "—"}</td>
                           <td style={{ padding: 10, color: "var(--text-muted)" }}>{c.address || "—"}</td>
                           <td style={{ padding: 10, color: "#10b981", fontWeight: 600 }}>{bookingCount}</td>
+                          <td style={{ padding: 10 }}>
+                            <button
+                              onClick={() => handleDeleteCustomer(c)}
+                              style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)", borderRadius: 6, padding: "3px 8px", cursor: "pointer", color: "#ef4444", fontSize: 12 }}
+                              title="Remove customer"
+                            >
+                              ✕
+                            </button>
+                          </td>
                         </tr>
                       );
                     })}
@@ -1141,7 +1181,7 @@ const handleDeleteBooking = async (chamberId, bookingId) => {
     return (
       <div style={{ minHeight: "100vh", background: "var(--bg-void)" }}>
         <Sidebar active={activeNav} setActive={setActiveNav} collapsed={collapsed} setCollapsed={setCollapsed} />
-        <Topbar collapsed={collapsed} onBack={onBack} />
+        <Topbar collapsed={collapsed} onBack={onBack} userName={admin?.name} onAlertsClick={() => setActiveNav("alerts")} />
         <main style={{ marginLeft: mainLeft, paddingTop: 68, transition: "margin-left 0.3s", minHeight: "100vh" }}>
           <div style={{ padding: "32px 36px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
@@ -1210,7 +1250,7 @@ const handleDeleteBooking = async (chamberId, bookingId) => {
     return (
       <div style={{ minHeight: "100vh", background: "var(--bg-void)" }}>
         <Sidebar active={activeNav} setActive={setActiveNav} collapsed={collapsed} setCollapsed={setCollapsed} />
-        <Topbar collapsed={collapsed} onBack={onBack} />
+        <Topbar collapsed={collapsed} onBack={onBack} userName={admin?.name} onAlertsClick={() => setActiveNav("alerts")} />
         <main style={{ marginLeft: mainLeft, paddingTop: 68, transition: "margin-left 0.3s", minHeight: "100vh" }}>
           <AllBookingsPage chambers={chambers} adminName={admin?.name} />
         </main>
@@ -1222,7 +1262,7 @@ const handleDeleteBooking = async (chamberId, bookingId) => {
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg-void)" }}>
       <Sidebar active={activeNav} setActive={setActiveNav} collapsed={collapsed} setCollapsed={setCollapsed} />
-      <Topbar collapsed={collapsed} onBack={onBack} />
+      <Topbar collapsed={collapsed} onBack={onBack} userName={admin?.name} onAlertsClick={() => setActiveNav("alerts")} />
       <main style={{ marginLeft: mainLeft, paddingTop: 68, transition: "margin-left 0.3s cubic-bezier(0.4,0,0.2,1)", minHeight: "100vh" }}>
         <div style={{ padding: "32px 36px" }}>
           {fetchError && (
